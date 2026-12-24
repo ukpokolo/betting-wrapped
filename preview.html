@@ -1,0 +1,248 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>Betting Activity Wrapped — offline preview</title><style>:root{--ink:#0b0613;--paper:#fff;--lime:#c6ff3d;--pink:#ff4fa3;--cyan:#38e8ff;--orange:#ff9a3d;--violet:#7b4dff;
+  --head:"Arial Black","Segoe UI Black","Helvetica Neue",Impact,system-ui,sans-serif;
+  --body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-snap-type:y mandatory;scroll-behavior:smooth;background:var(--ink)}
+body{font-family:var(--body);color:var(--paper);-webkit-font-smoothing:antialiased}
+.slide{min-height:100vh;min-height:100dvh;scroll-snap-align:start;position:relative;display:flex;flex-direction:column;justify-content:center;padding:clamp(24px,5vw,72px) clamp(20px,6vw,96px);overflow:hidden}
+.slide::before{content:"";position:absolute;inset:0;z-index:0;background:var(--bg)}
+.slide::after{content:"";position:absolute;width:60vmax;height:60vmax;border-radius:50%;filter:blur(80px);opacity:.35;z-index:0;background:var(--blob);right:-20vmax;top:-20vmax}
+.slide>*{position:relative;z-index:1;max-width:1100px;width:100%;margin-inline:auto}
+.kicker{font-weight:800;letter-spacing:.18em;text-transform:uppercase;font-size:clamp(11px,1.4vw,14px);opacity:.8;margin-bottom:14px}
+h1,h2,.big{font-family:var(--head);font-weight:900;line-height:.98;letter-spacing:-.02em}
+h1{font-size:clamp(44px,10vw,130px)}
+h2{font-size:clamp(28px,5.2vw,64px);margin-bottom:18px}
+.big2{font-size:clamp(44px,9vw,120px)!important}
+.big{font-size:clamp(50px,11vw,150px);max-width:100%;white-space:nowrap}
+.sub{font-size:clamp(16px,2vw,22px);opacity:.88;line-height:1.4;margin-top:14px}
+.slide>.sub{max-width:1100px;padding-right:clamp(0px,35%,460px)}
+.pos{color:var(--lime)}.neg{color:var(--pink)}
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s ease}
+.in .reveal{opacity:1;transform:none}
+.in .reveal:nth-child(2){transition-delay:.1s}.in .reveal:nth-child(3){transition-delay:.2s}.in .reveal:nth-child(4){transition-delay:.3s}.in .reveal:nth-child(5){transition-delay:.4s}
+.t0{--bg:linear-gradient(135deg,#2b0a6b,#7b1fa2 55%,#ff4fa3);--blob:var(--cyan)}
+.t1{--bg:linear-gradient(160deg,#07210f,#0e5a2d);--blob:var(--lime)}
+.t2{--bg:linear-gradient(160deg,#101040,#2a1b8f);--blob:var(--violet)}
+.t3{--bg:linear-gradient(160deg,#3a0d2c,#8f1b5b);--blob:var(--pink)}
+.t4{--bg:linear-gradient(160deg,#082a3a,#0b6a8a);--blob:var(--cyan)}
+.t5{--bg:linear-gradient(160deg,#3a2105,#a65a0b);--blob:var(--orange)}
+.t6{--bg:linear-gradient(160deg,#1c0a4a,#5a1ec7);--blob:var(--pink)}
+.t7{--bg:linear-gradient(160deg,#0a2a22,#127a58);--blob:var(--lime)}
+.t8{--bg:linear-gradient(160deg,#2a0a14,#8a1f3b);--blob:var(--orange)}
+.t9{--bg:linear-gradient(160deg,#1a1a05,#6b6b0b);--blob:var(--lime)}
+.t10{--bg:linear-gradient(160deg,#0b1a3a,#1e4fc7);--blob:var(--cyan)}
+.tr{--bg:#0b0613;--blob:var(--violet)}
+.bars{display:grid;gap:12px;margin-top:18px}
+.hrow{display:grid;grid-template-columns:minmax(90px,200px) 1fr auto;gap:12px;align-items:center;font-weight:600}
+.hrow .lbl{font-size:clamp(13px,1.7vw,18px);overflow-wrap:anywhere}
+.hrow .val{font-variant-numeric:tabular-nums;font-size:clamp(12px,1.5vw,16px);text-align:right;min-width:92px;overflow-wrap:anywhere}
+.track{height:clamp(16px,2.4vw,26px);background:rgba(255,255,255,.12);border-radius:99px;overflow:hidden}
+.fill{height:100%;border-radius:99px;background:var(--fc,var(--lime));width:0;transition:width 1.1s cubic-bezier(.2,.8,.2,1)}
+.in .fill{width:var(--w)}
+.div{position:relative;height:clamp(16px,2.4vw,26px);background:rgba(255,255,255,.1);border-radius:99px}
+.div::before{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;background:rgba(255,255,255,.55)}
+.div i{position:absolute;top:0;height:100%;width:0;transition:width 1.1s cubic-bezier(.2,.8,.2,1)}
+.div i.p{left:50%;background:var(--lime);border-radius:0 99px 99px 0}
+.div i.n{right:50%;background:var(--pink);border-radius:99px 0 0 99px}
+.in .div i{width:var(--w)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:20px}
+.card{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(6px);border-radius:20px;padding:16px;min-width:0}
+.card .t{font-size:12px;letter-spacing:.14em;text-transform:uppercase;opacity:.75;font-weight:800}
+.card .n{max-width:100%;font-family:var(--head);font-weight:900;font-size:clamp(20px,2.8vw,30px);margin-top:6px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.card .d{font-size:13px;opacity:.8;margin-top:4px;line-height:1.35}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.chip{padding:10px 16px;border-radius:99px;background:rgba(255,255,255,.14);font-weight:800;font-size:clamp(14px,1.8vw,19px)}
+.chip.bad{background:rgba(255,79,163,.28)}
+.chip small{font-weight:600;opacity:.8;margin-left:6px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+@media(max-width:760px){.two{grid-template-columns:1fr}.hrow{grid-template-columns:90px 1fr auto}}
+svg text{font-family:var(--body)}
+.rank{display:grid;gap:10px;margin-top:16px}
+.rk{display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:14px;background:rgba(255,255,255,.1);border-radius:18px;padding:12px 18px}
+.rk b{font-family:var(--head);font-size:26px;opacity:.7}
+.rk span{font-weight:800;font-size:clamp(16px,2.2vw,24px);overflow-wrap:anywhere}
+.rk em{font-style:normal;opacity:.85;font-variant-numeric:tabular-nums}
+.report h2{margin-bottom:8px}
+.report ul{list-style:none;display:grid;gap:10px;margin-top:10px}
+.report li{padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.07);line-height:1.4;font-size:15px}
+.report h3{font-size:13px;letter-spacing:.16em;text-transform:uppercase;margin-top:6px;opacity:.9}
+.report .cols{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:18px}
+@media(max-width:900px){.report .cols{grid-template-columns:1fr}}
+.foot{font-size:12px;opacity:.6;margin-top:22px;line-height:1.5}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+button.act,label.act{font:800 14px var(--body);color:var(--ink);background:var(--lime);border:0;border-radius:99px;padding:12px 18px;cursor:pointer;display:inline-block}
+button.act.ghost{background:rgba(255,255,255,.14);color:#fff}
+.dots{position:fixed;right:14px;top:50%;transform:translateY(-50%);display:grid;gap:8px;z-index:10}
+.dots a{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.35);display:block}
+.dots a.on{background:#fff;transform:scale(1.4)}
+@media(max-width:600px){.dots{display:none}}
+.hint{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);font-size:12px;letter-spacing:.2em;text-transform:uppercase;opacity:.75;animation:b 1.6s infinite}
+@keyframes b{50%{transform:translate(-50%,6px)}}
+.drop{margin-top:22px;border:2px dashed rgba(255,255,255,.5);border-radius:24px;padding:36px;text-align:center;line-height:1.5}
+.drop.over{background:rgba(255,255,255,.12)}
+.err{margin-top:14px;color:#ffd1e6;font-weight:700}
+input[type=file]{display:none}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.reveal{opacity:1;transform:none;transition:none}.fill,.div i{transition:none}.hint{animation:none}}
+.accent{color:var(--cyan)}
+.monthly{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+.monthly .card .n{color:var(--paper)}
+.big{white-space:nowrap;font-size:clamp(36px,9vw,126px)}
+.dots a:focus-visible,.act:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+@media(max-width:600px){.slide{padding:34px 20px}.slide>.sub{padding-right:0}.cards{grid-template-columns:repeat(auto-fit,minmax(125px,1fr))}}
+
+.preview-toolbar{position:sticky;top:0;z-index:20;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#100a1d;color:white;padding:10px 16px;border-bottom:1px solid #ffffff2b;font:600 13px system-ui}
+.preview-toolbar span{margin-right:auto}.preview-toolbar .act{padding:9px 12px;font-size:12px}
+.preview-toolbar .act.ghost{background:#ffffff20;color:white}.preview-toolbar label.act{background:#38e8ff}
+.slide{scroll-margin-top:64px}.preview-toolbar input{display:none}.preview-toolbar label{cursor:pointer}
+@media(max-width:480px){.preview-toolbar span{width:100%}.preview-toolbar{padding:8px 12px}}
+</style></head><body><header class="preview-toolbar"><span id="preview-status">Fictional demo — not your account</span><label class="act" for="preview-file">Import JSON</label><input id="preview-file" type="file" accept=".json,application/json"><button class="act ghost" id="preview-demo">Demo</button></header><nav class="dots" id="dots" aria-label="Report sections"></nav><main id="app"><section class="slide in t0"><div class="kicker reveal">Fictional demo · no real activity</div><h1 class="reveal">Betting<br>Activity<br><span class="accent">Wrapped</span></h1><p class="sub reveal">1 Jan 2026 – 1 Sept 2026. A look back at your spending and activity. Not advice for future bets.</p><div class="hint">scroll ↓</div></section><section class="slide in t1"><div class="kicker reveal">The money</div><h2 class="reveal">Your total stakes</h2><div class="big reveal">NGN 103,500.00</div><p class="sub reveal">Across 36 recorded settled bets.</p><div class="cards"><div class="card reveal"><div class="t">Returned</div><div class="n">NGN 45,000.00</div><div class="d">Recorded returns</div></div><div class="card reveal"><div class="t">Net result</div><div class="n">-NGN 58,500.00</div><div class="d">Returns minus stakes</div></div></div><p class="sub reveal">Stakes and returns are not the same as deposits and withdrawals.</p></section><section class="slide in t2"><div class="kicker reveal">Month by month</div><h2 class="reveal">Where your spending went</h2><div class="cards monthly"><div class="card reveal"><div class="t">Jan</div><div class="n">NGN 11,500.00</div><div class="d">4 records · NGN 8,000.00 returned · -NGN 3,500.00 net</div></div><div class="card reveal"><div class="t">Feb</div><div class="n">NGN 11,500.00</div><div class="d">4 records · NGN 0.00 returned · -NGN 11,500.00 net</div></div><div class="card reveal"><div class="t">Mar</div><div class="n">NGN 11,500.00</div><div class="d">4 records · NGN 7,000.00 returned · -NGN 4,500.00 net</div></div><div class="card reveal"><div class="t">Apr</div><div class="n">NGN 11,500.00</div><div class="d">4 records · NGN 8,000.00 returned · -NGN 3,500.00 net</div></div><div class="card reveal"><div class="t">May</div><div class="n">NGN 11,500.00</div><div class="d">4 records · NGN 0.00 returned · -NGN 11,500.00 net</div></div><div class="card reveal"><div class="t">Jun</div><div class="n">NGN 11,500.00</div><div class="d">4 records · NGN 7,000.00 returned · -NGN 4,500.00 net</div></div><div class="card reveal"><div class="t">Jul</div><div class="n">NGN 11,500.00</div><div class="d">4 records · NGN 8,000.00 returned · -NGN 3,500.00 net</div></div><div class="card reveal"><div class="t">Aug</div><div class="n">NGN 11,500.00</div><div class="d">4 records · NGN 0.00 returned · -NGN 11,500.00 net</div></div><div class="card reveal"><div class="t">Sep</div><div class="n">NGN 11,500.00</div><div class="d">4 records · NGN 7,000.00 returned · -NGN 4,500.00 net</div></div><div class="card reveal"><div class="t">Oct</div><div class="n">NGN 0.00</div><div class="d">0 records · NGN 0.00 returned · NGN 0.00 net</div></div><div class="card reveal"><div class="t">Nov</div><div class="n">NGN 0.00</div><div class="d">0 records · NGN 0.00 returned · NGN 0.00 net</div></div><div class="card reveal"><div class="t">Dec</div><div class="n">NGN 0.00</div><div class="d">0 records · NGN 0.00 returned · NGN 0.00 net</div></div></div><p class="sub reveal">Months with no returned records are not proof of no activity.</p></section><section class="slide in t3"><div class="kicker reveal">Activity</div><h2 class="reveal">Days with recorded activity</h2><div class="big reveal">9</div><p class="sub reveal">Days with recorded betting activity.</p><div class="cards"><div class="card reveal"><div class="t">Recorded bets</div><div class="n">36</div><div class="d"></div></div><div class="card reveal"><div class="t">Average stake</div><div class="n">NGN 2,875.00</div><div class="d"></div></div><div class="card reveal"><div class="t">Average per active day</div><div class="n">NGN 11,500.00</div><div class="d"></div></div></div></section><section class="slide in t4"><div class="kicker reveal">Your calendar</div><h2 class="reveal">Activity by day of week</h2><div class="bars"><div class="hrow reveal"><div class="lbl">Mon</div><div class="track"><div class="fill" style="--w:50%;--fc:var(--cyan)"></div></div><div class="val">4 records</div></div><div class="hrow reveal"><div class="lbl">Tue</div><div class="track"><div class="fill" style="--w:50%;--fc:var(--cyan)"></div></div><div class="val">4 records</div></div><div class="hrow reveal"><div class="lbl">Wed</div><div class="track"><div class="fill" style="--w:100%;--fc:var(--cyan)"></div></div><div class="val">8 records</div></div><div class="hrow reveal"><div class="lbl">Thu</div><div class="track"><div class="fill" style="--w:50%;--fc:var(--cyan)"></div></div><div class="val">4 records</div></div><div class="hrow reveal"><div class="lbl">Fri</div><div class="track"><div class="fill" style="--w:50%;--fc:var(--cyan)"></div></div><div class="val">4 records</div></div><div class="hrow reveal"><div class="lbl">Sat</div><div class="track"><div class="fill" style="--w:50%;--fc:var(--cyan)"></div></div><div class="val">4 records</div></div><div class="hrow reveal"><div class="lbl">Sun</div><div class="track"><div class="fill" style="--w:100%;--fc:var(--cyan)"></div></div><div class="val">8 records</div></div></div><p class="sub reveal">Counts only; this does not compare success or profitability by day.</p></section><section class="slide in t5"><div class="kicker reveal">Spending awareness</div><h2 class="reveal">The bigger amounts</h2><div class="cards"><div class="card reveal"><div class="t">Largest individual stake</div><div class="n">NGN 5,000.00</div><div class="d"></div></div><div class="card reveal"><div class="t">Largest daily total</div><div class="n">NGN 11,500.00</div><div class="d"></div></div><div class="card reveal"><div class="t">Total staked</div><div class="n">NGN 103,500.00</div><div class="d"></div></div></div><p class="sub reveal">Reflect on whether the amounts were consistent with your own spending limits. Past outcomes do not predict future ones.</p></section><section class="slide in tr"><div class="kicker reveal">Reflection</div><h2 class="reveal">Your activity, in perspective</h2><div class="cards"><div class="card reveal"><div class="t">Total stakes</div><div class="n">NGN 103,500.00</div><div class="d"></div></div><div class="card reveal"><div class="t">Total returns</div><div class="n">NGN 45,000.00</div><div class="d"></div></div><div class="card reveal"><div class="t">Net result</div><div class="n">-NGN 58,500.00</div><div class="d"></div></div><div class="card reveal"><div class="t">Active days</div><div class="n">9</div><div class="d"></div></div></div><p class="sub reveal">This is a record of past activity, not guidance about how, when or what to bet on. If betting is causing financial stress or feels difficult to control, consider taking a break and speaking with someone you trust.</p><p class="foot reveal">1 Jan 2026 – 1 Sept 2026 Report excludes fees and bonuses and does not represent your full account balance. Independent and unofficial; not affiliated with SportyBet.</p><div class="actions reveal"><button class="act" id="save">Save report data (JSON)</button><label class="act ghost" for="file">Load a file</label><input type="file" id="file" accept=".json,application/json"><button class="act ghost" id="clear">Clear report data</button></div><p class="foot">Exported files remain on your device until you delete them.</p></section></main><noscript><p style="padding:16px;color:white">This device is displaying the static fictional report. Open the file in a browser with JavaScript enabled to import your own history.</p></noscript><script>// Financial and activity totals only: no predictions, win rankings, odds or betting tactics.
+function normalizeData(raw) {
+  if (!raw || typeof raw !== 'object') throw Error('Invalid activity file');
+  const legacy = Array.isArray(raw) || Array.isArray(raw.bets);
+  const rows = Array.isArray(raw) ? raw : legacy ? raw.bets : raw.records;
+  if (!Array.isArray(rows)) throw Error('Expected activity records');
+  if (rows.length > 100000) throw Error('Too many records');
+  const currency = String(raw.currency || rows[0]?.cur || '').toUpperCase();
+  if (!/^[A-Z]{3}$/.test(currency)) throw Error('A valid currency code is required');
+  let omitted = Number.isSafeInteger(raw.omitted) && raw.omitted >= 0 ? raw.omitted : 0;
+  const records = [];
+  const ids = new Set();
+  for (const row of rows) {
+    if (!row || typeof row !== 'object') { omitted++; continue; }
+    if (legacy && ![20,30].includes(Number(row.status))) { omitted++; continue; }
+    if (row.cur && String(row.cur).toUpperCase() !== currency) { omitted++; continue; }
+    const rawReturn = legacy ? row.win : row.returned;
+    if ([row.t,row.stake,rawReturn].some(v=>v === null || v === undefined || v === '' || typeof v === 'boolean')) { omitted++; continue; }
+    const t = Number(row.t), stake = Number(row.stake), returned = Number(rawReturn);
+    if (!Number.isFinite(t) || t <= 0 || t > Date.now() || !Number.isFinite(stake) || stake < 0 || !Number.isFinite(returned) || returned < 0) { omitted++; continue; }
+    if (legacy && row.id) { if (ids.has(row.id)) continue; ids.add(row.id); }
+    records.push({t, stake, returned});
+  }
+  records.sort((a,b) => a.t-b.t);
+  const year = Number.isInteger(raw.year) && raw.year >= 1970 && raw.year <= new Date().getFullYear() ? raw.year : null;
+  return {version:2, currency, year, partial: raw.partial === true || legacy, omitted, records};
+}
+const blank = () => ({n:0, staked:0, returned:0});
+function add(a,r) { a.n++; a.staked += r.stake; a.returned += r.returned; }
+const net = a => ({...a, net:a.returned-a.staked});
+const key = (d) => [d.getFullYear(), String(d.getMonth()+1).padStart(2,'0'), String(d.getDate()).padStart(2,'0')].join('-');
+function computeStats(data) {
+  const rows = data.records;
+  if (!rows.length) return null;
+  const total = blank(), monthly = new Map(), daily = new Map();
+  const weekdays = Array.from({length:7}, (_,i)=>({label:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][i],n:0}));
+  let maxStake = 0;
+  for (const r of rows) {
+    const d = new Date(r.t), day = key(d), month = day.slice(0,7);
+    if (!monthly.has(month)) monthly.set(month,blank());
+    if (!daily.has(day)) daily.set(day,blank());
+    add(total,r); add(monthly.get(month),r); add(daily.get(day),r);
+    weekdays[(d.getDay()+6)%7].n++;
+    maxStake = Math.max(maxStake,r.stake);
+  }
+  const first = new Date(rows[0].t), last = new Date(rows.at(-1).t);
+  const startMonth = data.year && first.getFullYear() === data.year ? new Date(data.year,0,1) : new Date(first.getFullYear(),first.getMonth(),1);
+  const endMonth = data.year && last.getFullYear() === data.year ? new Date(data.year,data.year === new Date().getFullYear() ? new Date().getMonth() : 11,1) : new Date(last.getFullYear(),last.getMonth(),1);
+  const months = [];
+  for (let d = new Date(startMonth); d <= endMonth; d.setMonth(d.getMonth()+1)) {
+    const k=key(d).slice(0,7);
+    months.push({key:k,label:d.toLocaleDateString('en',{month:'short', ...(first.getFullYear()!==last.getFullYear()?{year:'2-digit'}:{})}),...net(monthly.get(k)||blank())});
+  }
+  return {...net(total), first, last, activeDays:daily.size, months, weekdays, maxStake, averageStake:total.staked/total.n,
+    averageActiveDay:total.staked/daily.size, peakSpend:Math.max(...[...daily.values()].map(d=>d.staked)),
+    omitted:data.omitted, partial:data.partial};
+}
+
+// Fixed fictional financial records, not simulated betting or prizes.
+function demoData(){
+  const year = new Date().getFullYear();
+  const records = Array.from({length:36},(_,i)=>({
+    t:new Date(year, Math.min(i%9,new Date().getMonth()), 1, 0,0,0).getTime(),
+    stake:[1000,2000,3500,5000][i%4], returned:[0,0,1500,4000,0,2000][i%6]
+  })).filter(r=>r.t<=Date.now());
+  return {version:2, currency:'NGN', year, partial:false, omitted:0, records};
+}
+
+
+
+const app = document.getElementById('app'), dots = document.getElementById('dots');
+const esc = v => String(v ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const number = n => Math.round(n).toLocaleString('en');
+const date = d => d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+let current = null, demo = false, observer;
+const card = (label,value,sub='') => `<div class="card reveal"><div class="t">${esc(label)}</div><div class="n">${esc(value)}</div><div class="d">${esc(sub)}</div></div>`;
+const slide = (k,title,body) => `<section class="slide"><div class="kicker reveal">${esc(k)}</div><h2 class="reveal">${esc(title)}</h2>${body}</section>`;
+function bars(rows) {
+  const max = Math.max(1,...rows.map(r=>r.value));
+  return `<div class="bars">${rows.map(r=>`<div class="hrow reveal"><div class="lbl">${esc(r.label)}</div><div class="track"><div class="fill" style="--w:${Math.max(0,r.value/max*100)}%;--fc:var(--cyan)"></div></div><div class="val">${esc(r.text)}</div></div>`).join('')}</div>`;
+}
+function moneyChart(months,m) {
+  return `<div class="cards monthly">${months.map(x=>card(x.label,m(x.staked), number(x.n)+' records · '+m(x.returned)+' returned · '+m(x.net)+' net')).join('')}</div>`;
+}
+function fitNumbers() {
+  app.querySelectorAll('.card .n,.big').forEach(el=>{
+    el.style.fontSize='';
+    let size=parseFloat(getComputedStyle(el).fontSize);
+    while(el.scrollWidth>el.clientWidth+1 && size>12) el.style.fontSize=(--size)+'px';
+  });
+}
+function wireSlides(){
+  observer?.disconnect();
+  const els=[...app.querySelectorAll('.slide')];
+  els.forEach((el,i)=>{el.id='s'+(i+1);el.classList.add(i===els.length-1?'tr':'t'+(i%11));});
+  dots.innerHTML=els.map((_,i)=>`<a href="#s${i+1}" aria-label="Section ${i+1}"></a>`).join('');
+  observer=new IntersectionObserver(entries=>entries.forEach(e=>{
+    if(!e.isIntersecting)return;
+    e.target.classList.add('in');
+    [...dots.children].forEach((d,i)=>d.classList.toggle('on',els[i]===e.target));
+  }),{threshold:0.15});
+  els.forEach(e=>observer.observe(e));
+  dots.onclick=e=>{const a=e.target.closest('a'); if(a){e.preventDefault(); document.querySelector(a.getAttribute('href'))?.scrollIntoView({behavior:'smooth'});}};
+  fitNumbers(); document.fonts?.ready.then(fitNumbers);
+  scrollTo(0,0);
+}
+function render(raw, isDemo=false) {
+  let data;
+  try{data=normalizeData(raw);}catch(e){return start(e.message);}
+  const s=computeStats(data);
+  if(!s)return start('No supported settled records found.');
+  current=data; demo=isDemo; document.getElementById('preview-status').textContent=demo?'Fictional demo — not your account':'Local imported report';
+  const m=n=>new Intl.NumberFormat('en',{style:'currency',currency:data.currency,maximumFractionDigits:2}).format(n);
+  const scope=`${date(s.first)} – ${date(s.last)}`;
+  const note=(s.partial?' This report may be incomplete (import limits or legacy file).':'')+(s.omitted?' '+s.omitted+' unsupported, invalid or mixed-currency records were excluded.':'');
+  const intro=`<section class="slide"><div class="kicker reveal">${demo?'Fictional demo · no real activity':'Your personal year in review'}</div><h1 class="reveal">Betting<br>Activity<br><span class="accent">Wrapped</span></h1><p class="sub reveal">${esc(scope)}. A look back at your spending and activity. Not advice for future bets.</p><div class="hint">scroll ↓</div></section>`;
+  const money=slide('The money','Your total stakes',`<div class="big reveal">${esc(m(s.staked))}</div><p class="sub reveal">Across ${number(s.n)} recorded settled bets.</p><div class="cards">${card('Returned',m(s.returned),'Recorded returns')}${card('Net result',m(s.net),'Returns minus stakes')}</div><p class="sub reveal">Stakes and returns are not the same as deposits and withdrawals.</p>`);
+  const months=slide('Month by month','Where your spending went',moneyChart(s.months,m)+`<p class="sub reveal">Months with no returned records are not proof of no activity.</p>`);
+  const frequency=slide('Activity','Days with recorded activity',`<div class="big reveal">${number(s.activeDays)}</div><p class="sub reveal">Days with recorded betting activity.</p><div class="cards">${card('Recorded bets',number(s.n))}${card('Average stake',m(s.averageStake))}${card('Average per active day',m(s.averageActiveDay))}</div>`);
+  const day=slide('Your calendar','Activity by day of week',bars(s.weekdays.map(d=>({label:d.label,value:d.n,text:number(d.n)+' records'})))+`<p class="sub reveal">Counts only; this does not compare success or profitability by day.</p>`);
+  const spending=slide('Spending awareness','The bigger amounts',`<div class="cards">${card('Largest individual stake',m(s.maxStake))}${card('Largest daily total',m(s.peakSpend))}${card('Total staked',m(s.staked))}</div><p class="sub reveal">Reflect on whether the amounts were consistent with your own spending limits. Past outcomes do not predict future ones.</p>`);
+  const report=slide('Reflection','Your activity, in perspective',`<div class="cards">${card('Total stakes',m(s.staked))}${card('Total returns',m(s.returned))}${card('Net result',m(s.net))}${card('Active days',number(s.activeDays))}</div><p class="sub reveal">This is a record of past activity, not guidance about how, when or what to bet on. If betting is causing financial stress or feels difficult to control, consider taking a break and speaking with someone you trust.</p><p class="foot reveal">${esc(scope+note)} Report excludes fees and bonuses and does not represent your full account balance. Independent and unofficial; not affiliated with SportyBet.</p><div class="actions reveal"><button class="act" id="save">Save report data (JSON)</button><label class="act ghost" for="file">Load a file</label><input type="file" id="file" accept=".json,application/json"><button class="act ghost" id="clear">Clear report data</button></div><p class="foot">Exported files remain on your device until you delete them.</p>`);
+  app.innerHTML=intro+money+months+frequency+day+spending+report;
+  document.getElementById('save').onclick=()=>{
+    const url=URL.createObjectURL(new Blob([JSON.stringify(current,null,2)],{type:'application/json'}));
+    const a=document.createElement('a'); a.href=url; a.download=demo?'activity-demo.json':'betting-activity-report.json'; a.click(); setTimeout(()=>URL.revokeObjectURL(url),1000);
+  };
+  document.getElementById('clear').onclick=()=>{current=null;start('Report cleared from this page. Saved files must be deleted separately.');document.getElementById('preview-status').textContent='No data loaded';};
+  document.getElementById('file').onchange=e=>load(e.target.files[0]);
+  wireSlides();
+}
+async function load(file){
+  if(!file)return;
+  try{if(file.size>15*1024*1024)throw Error('File is too large.');render(JSON.parse(await file.text()));}catch(e){start(e.message||'Could not read file.');}
+}
+function start(message=''){ document.getElementById('preview-status').textContent='No data loaded';
+  observer?.disconnect(); current=null; dots.innerHTML='';
+  app.innerHTML=`<section class="slide t0 in"><div class="kicker">Personal activity report</div><h1>Betting<br>Activity<br><span class="accent">Wrapped</span></h1><p class="sub">Review your historical activity and financial expenditure. Import a saved JSON file. This offline preview cannot retrieve account history.</p><div class="drop" id="drop"><label class="act" for="file">Choose a data file</label><input id="file" type="file" accept=".json,application/json"><p class="sub">Or drop it here.</p><button class="act ghost" id="demo">View fictional demo</button></div><p class="err" role="status">${esc(message)}</p><p class="foot">No gambling functionality. Data stays on your device unless you choose to save a file.</p></section>`;
+  const drop=document.getElementById('drop');
+  drop.ondragover=e=>{e.preventDefault();drop.classList.add('over');};
+  drop.ondragleave=()=>drop.classList.remove('over');
+  drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');load(e.dataTransfer.files[0]);};
+  document.getElementById('file').onchange=e=>load(e.target.files[0]);
+  document.getElementById('demo').onclick=()=>render(demoData(),true);
+  scrollTo(0,0);
+}
+addEventListener('resize',fitNumbers);
+
+document.getElementById('preview-file').onchange=e=>load(e.target.files[0]);
+document.getElementById('preview-demo').onclick=()=>render(demoData(),true);
+render(demoData(),true);</script></body></html>
