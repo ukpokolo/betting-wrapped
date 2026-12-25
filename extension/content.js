@@ -1,77 +1,179 @@
-// Executed only after a toolbar click on an existing, signed-in history page.
-// No persistent content script, live odds, detail queries, account changes or third-party requests.
-(async () => {
-  const isHistory = () => location.protocol === 'https:' && location.hostname === 'www.sportybet.com' &&
-    location.pathname.includes('bet_history');
-  if (!isHistory()) return {ok: false};
-  const cc = (location.pathname.match(/^\/([a-z]{2})\//) || [])[1] || 'ng';
-  const start = new Date(new Date().getFullYear(), 0, 1).getTime();
-  const now = Date.now();
-  const PAGE_SIZE = 20, MAX_PAGES = 200;
-  const seen = new Set(), records = [];
-  const appearance = {sports:new Map(),leagues:new Map(),teams:new Map()};
-  let labelled = 0, entries = 0;
-  const sportNames = {'sr:sport:1':'Football','sr:sport:2':'Basketball','sr:sport:16':'American football','sr:sport:5':'Tennis','sr:sport:3':'Baseball','sr:sport:4':'Ice hockey'};
-  const bump = (map,label) => { if(typeof label === 'string' && label.trim() && label.length <= 120) {label=label.trim();map.set(label,(map.get(label)||0)+1);} };
-  let currency = '', scanned = 0, completed = false, omitted = 0;
-  const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
-  const host = document.createElement('div');
-  host.style.cssText = 'position:fixed;bottom:18px;right:18px;z-index:2147483647';
-  const root = host.attachShadow({mode:'closed'});
-  const status = document.createElement('div');
-  status.setAttribute('role','status');
-  status.style.cssText = 'background:#21173b;color:#fff;padding:16px 20px;border-radius:16px;font:600 14px system-ui;box-shadow:0 6px 24px #0005;max-width:300px';
-  status.textContent = 'Reading your historical activity…';
-  root.append(status);
-  document.documentElement.append(host);
-  try {
-    for (let page = 1; page <= MAX_PAGES; page++) {
-      if (!isHistory()) return {ok: false};
-      const url = '/api/' + cc + '/orders/order/v2/realbetlist?isSettled=10&pageSize=' + PAGE_SIZE + '&pageNo=' + page + '&_t=' + Date.now();
-      const response = await fetch(url, {method:'GET', credentials:'same-origin', headers:{Accept:'application/json'}, redirect:'error', cache:'no-store'});
-      if (!response.ok) throw Error('History unavailable');
-      const result = await response.json();
-      if (result.bizCode !== 10000 || !Array.isArray(result.data?.entityList)) throw Error('History unavailable');
-      const list = result.data.entityList;
+// Runs on sportybet.com. Adds a small button on the Bet History page. When clicked it reads the
+// signed-in user's own settled bets through the same endpoint the page already uses (read-only),
+// trims them to the fields the Wrapped needs, and hands them to the extension. Nothing is uploaded.
+(() => {
+  const PAGE_SIZE = 20;
+  const MAX_PAGES = 200;
+  const DELAY_MS = 450;
+  const OK_CODE = 10000;
+  const HISTORY_PATH = 'bet_history';
+  // The list endpoint never says a slip was cashed out; only the per-bet detail does. To keep the
+  // number of extra requests small we look only at won slips that paid clearly less than their odds
+  // imply (a cash-out always does), and we go slowly because SportyBet rate-limits detail calls.
+  const WON = 20;
+  const PAYOUT_SLACK = 0.99;
+  const DETAIL_DELAY_MS = 1500;
+  const RATE_LIMIT_CODE = 19411;
+  const RATE_LIMIT_WAIT_MS = 20000;
+  const DETAIL_RETRIES = 3;
+
+  const country = () => (location.pathname.match(/^\/([a-z]{2})\//) || [])[1] || 'ng';
+
+  function getJson(url) {
+    return new Promise((resolve, reject) => {
+      const x = new XMLHttpRequest();
+      x.open('GET', url);
+      x.onload = () => {
+        try {
+          resolve(JSON.parse(x.responseText));
+        } catch {
+          reject(new Error(`Unexpected reply (HTTP ${x.status})`));
+        }
+      };
+      x.onerror = () => reject(new Error('Network error'));
+      x.send();
+    });
+  }
+
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  function slim(order) {
+    return {
+      id: String(order.orderId || ''),
+      t: Number(order.createTime) || 0,
+      stake: Number(order.totalStake) || 0,
+      win: Number(order.totalWinnings) || 0,
+      status: Number(order.winningStatus) || 0,
+      cur: order.currency || '',
+      sel: (order.selections || []).map((s) => ({
+        sport: s.sportId || '',
+        league: s.tournamentName || '',
+        home: s.home || '',
+        away: s.away || '',
+        market: s.marketDesc || '',
+        pick: s.outcomeDesc || '',
+        odds: Number(s.odds) || 0,
+        st: Number(s.status) || 0,
+      })),
+    };
+  }
+
+  const impliedPayout = (b) => b.stake * b.sel.reduce((p, s) => p * (s.odds || 1), 1);
+  /** A won slip that paid less than its odds imply, or whose legs are unknown, might be a cash-out. */
+  const looksCashedOut = (b) =>
+    b.status === WON && b.win > 0 && (!b.sel.length || b.win < impliedPayout(b) * PAYOUT_SLACK);
+
+  async function readDetail(cc, id) {
+    for (let attempt = 0; attempt <= DETAIL_RETRIES; attempt++) {
+      const res = await getJson(`/api/${cc}/orders/order/realsports/ticketDetail?orderId=${encodeURIComponent(id)}&_t=${Date.now()}`);
+      if (res.bizCode === OK_CODE && res.data) return res.data;
+      if (res.bizCode !== RATE_LIMIT_CODE) return null;
+      await sleep(RATE_LIMIT_WAIT_MS);
+    }
+    return null;
+  }
+
+  /** Adds cash (cash-out amount) and pot (what it would have paid) to slips that were cashed out. */
+  async function markCashouts(cc, bets, onProgress) {
+    const todo = bets.filter(looksCashedOut);
+    let checked = 0;
+    let failed = 0;
+    for (const b of todo) {
+      const d = await readDetail(cc, b.id);
+      if (!d) failed++;
+      else if (Number(d.cashOutAmount) > 0) {
+        b.cash = Number(d.cashOutAmount);
+        b.pot = Number(d.potentialWinnings) || null;
+      }
+      onProgress(++checked, todo.length);
+      await sleep(DETAIL_DELAY_MS);
+    }
+    return { checked: todo.length, failed };
+  }
+
+  // Only the current calendar year is ever read (browser local time). Anything older is skipped
+  // here, before it is stored, shown or sent anywhere.
+  const yearStart = () => new Date(new Date().getFullYear(), 0, 1).getTime();
+
+  async function readAllBets(cc, onProgress) {
+    const seen = new Set();
+    const bets = [];
+    const since = yearStart();
+    let scanned = 0;
+    let total = null;
+    for (let pageNo = 1; pageNo <= MAX_PAGES; pageNo++) {
+      const url = `/api/${cc}/orders/order/v2/realbetlist?isSettled=10&pageSize=${PAGE_SIZE}&pageNo=${pageNo}&_t=${Date.now()}`;
+      const res = await getJson(url);
+      if (res.bizCode !== OK_CODE || !res.data) {
+        throw new Error(res.message || 'Could not read your bet history. Are you logged in?');
+      }
+      total = res.data.totalNum;
+      const list = res.data.entityList || [];
       let newer = 0;
-      for (const order of list) {
+      for (const o of list) {
+        const b = slim(o);
         scanned++;
-        const t = typeof order.createTime === 'string' && !/^\d+$/.test(order.createTime) ? Date.parse(order.createTime) : Number(order.createTime);
-        if (t < start || t > now || !Number.isFinite(t)) continue;
-        newer++;
-        const id = String(order.orderId || '');
-        if (!id || seen.has(id)) continue;
-        seen.add(id); // transient deduplication only; never stored or exported
-        if (![20,30].includes(Number(order.winningStatus))) { omitted++; continue; }
-        if ([order.totalStake,order.totalWinnings].some(v=>v === null || v === undefined || v === '' || typeof v === 'boolean')) { omitted++; continue; }
-        const stake = Number(order.totalStake), returned = Number(order.totalWinnings);
-        const cur = String(order.currency || '').toUpperCase();
-        if (!Number.isFinite(stake) || stake < 0 || !Number.isFinite(returned) || returned < 0 || !/^[A-Z]{3}$/.test(cur)) { omitted++; continue; }
-        if (currency && currency !== cur) { omitted++; continue; }
-        currency = cur;
-        records.push({t, stake, returned});
-        const selections = Array.isArray(order.selections) ? order.selections : [];
-        if (selections.length) labelled++;
-        for (const sel of selections) {
-          if (!sel || typeof sel !== 'object') continue;
-          entries++;
-          bump(appearance.sports,sportNames[sel.sportId] || 'Other / unspecified');
-          bump(appearance.leagues,sel.tournamentName);
-          bump(appearance.teams,sel.home); bump(appearance.teams,sel.away);
+        if (b.t >= since) newer++;
+        if (b.id && b.t >= since && !seen.has(b.id)) {
+          seen.add(b.id);
+          bets.push(b);
         }
       }
-      status.textContent = 'Read ' + records.length + ' historical records…';
-      const total = Number(result.data.totalNum);
-      if (!list.length || (result.data.totalNum != null && Number.isFinite(total) && scanned >= total) || (newer === 0 && list.every(o => (typeof o.createTime === 'string' && !/^\d+$/.test(o.createTime) ? Date.parse(o.createTime) : Number(o.createTime)) < start))) {
-        completed = true; break;
-      }
-      if (page < MAX_PAGES) await sleep(450);
+      onProgress(bets.length);
+      // newest first: a page with nothing from this year means everything after it is older too
+      if (!list.length || scanned >= total || newer === 0) break;
+      await sleep(DELAY_MS);
     }
-    if (!isHistory()) return {ok:false};
-    return {ok:true, data:{version:3, appearances:{labelled,entries,...Object.fromEntries(Object.entries(appearance).map(([k,v])=>[k,[...v].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).slice(0,10)]))}, currency, year:new Date(start).getFullYear(), fetchedAt:now, partial:!completed, omitted, records}};
-  } catch {
-    return {ok:false};
-  } finally {
-    host.remove();
+    return bets;
   }
+
+  // --- UI: a shadow-DOM button so SportyBet's CSS can't touch it, and ours can't touch the page ---
+  const host = document.createElement('div');
+  host.style.cssText = 'position:fixed;right:18px;bottom:18px;z-index:2147483647;display:none';
+  const root = host.attachShadow({ mode: 'closed' });
+  root.innerHTML = `
+    <style>
+      button{font:800 14px/1 system-ui,sans-serif;color:#0b0613;background:linear-gradient(135deg,#c6ff3d,#7bffb0);
+        border:0;border-radius:99px;padding:14px 20px;cursor:pointer;box-shadow:0 6px 24px rgba(0,0,0,.35)}
+      button:disabled{opacity:.8;cursor:progress}
+      small{display:block;margin-top:6px;text-align:right;font:600 11px system-ui,sans-serif;color:#fff;
+        text-shadow:0 1px 3px rgba(0,0,0,.7);max-width:260px}
+    </style>
+    <button type="button">✨ Make my Wrapped</button>
+    <small>Reads your own bet history. Nothing is uploaded.</small>`;
+  const btn = root.querySelector('button');
+  const note = root.querySelector('small');
+  document.documentElement.appendChild(host);
+
+  const syncVisibility = () => {
+    host.style.display = location.pathname.includes(HISTORY_PATH) ? 'block' : 'none';
+  };
+  syncVisibility();
+  setInterval(syncVisibility, 1000); // the site is a single-page app, so watch for route changes
+
+  btn.addEventListener('click', async () => {
+    btn.disabled = true;
+    try {
+      const bets = await readAllBets(country(), (n) => {
+        btn.textContent = `Reading your bets… ${n}`;
+      });
+      if (!bets.length) throw new Error('No settled bets found for this year.');
+      const co = await markCashouts(country(), bets, (n, total) => {
+        btn.textContent = `Checking cash-outs… ${n}/${total}`;
+      });
+      btn.textContent = 'Opening your Wrapped…';
+      const payload = { version: 1, source: 'sportybet', cc: country(), currency: bets[0].cur || '', fetchedAt: Date.now(), bets };
+      const reply = await chrome.runtime.sendMessage({ type: 'WRAPPED_DATA', payload });
+      if (!reply?.ok) throw new Error('The extension could not open the Wrapped page.');
+      btn.textContent = '✨ Make my Wrapped';
+      note.textContent = co.failed
+        ? `Opened in a new tab. ${co.failed} slip(s) couldn't be checked for cash-outs (rate limit), so they show as normal wins.`
+        : 'Opened in a new tab.';
+    } catch (err) {
+      btn.textContent = '✨ Make my Wrapped';
+      note.textContent = `Something went wrong: ${err.message}`;
+    } finally {
+      btn.disabled = false;
+    }
+  });
 })();

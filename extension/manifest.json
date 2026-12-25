@@ -1,10 +1,31 @@
 {
   "manifest_version": 3,
-  "name": "Betting Activity Wrapped for SportyBet (unofficial)",
-  "version": "0.3.0",
-  "description": "Reflect on your historical stakes, returns and activity. Read-only, user-initiated, and processed on your device. Unofficial.",
-  "permissions": ["activeTab", "scripting", "storage"],
-  "background": {"service_worker": "background.js"},
-  "action": {"default_title": "Open your activity report"},
-  "icons": {"16": "icons/16.png", "48": "icons/48.png", "128": "icons/128.png"}
+  "name": "Betting Wrapped for SportyBet (unofficial)",
+  "version": "0.1.0",
+  "description": "Turn your own SportyBet bet history into a Wrapped-style year in review. Stays in your browser. Not affiliated with SportyBet.",
+  "permissions": [
+    "storage"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.sportybet.com/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "Open Betting Wrapped"
+  },
+  "icons": {
+    "16": "icons/16.png",
+    "48": "icons/48.png",
+    "128": "icons/128.png"
+  }
 }

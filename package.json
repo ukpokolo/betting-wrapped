@@ -1,11 +1,10 @@
 {
-  "name": "betting-activity-wrapped",
-  "version": "0.3.0",
+  "name": "betting-wrapped",
+  "version": "0.1.0",
   "private": true,
   "type": "module",
   "scripts": {
     "test": "node --test tests/*.test.js",
-    "package": "python3 scripts/package.py",
-    "preview": "node scripts/preview.mjs"
+    "package": "python3 scripts/package.py"
   }
 }

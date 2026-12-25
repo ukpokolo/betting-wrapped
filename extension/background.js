@@ -1,32 +1,28 @@
-const REPORT = chrome.runtime.getURL('wrapped.html');
-const imports = new Set();
-function onHistory(url) {
+// Receives the bet history from the content script, keeps it for this browser session only,
+// and opens the Wrapped page. Nothing here talks to the network.
+const WRAPPED_URL = chrome.runtime.getURL('wrapped.html');
+const ALLOWED_HOST = 'www.sportybet.com';
+
+chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
+  if (msg?.type !== 'WRAPPED_DATA') return false;
+  let host = '';
   try {
-    const u = new URL(url);
-    return u.protocol === 'https:' && u.hostname === 'www.sportybet.com' &&
-      u.pathname.includes('bet_history');
-  } catch { return false; }
-}
-chrome.action.onClicked.addListener(async (tab) => {
-  if (!tab.id || !onHistory(tab.url)) {
-    await chrome.tabs.create({url: REPORT});
-    return;
-  }
-  if (imports.has(tab.id)) return;
-  imports.add(tab.id);
-  try {
-    const results = await chrome.scripting.executeScript({target: {tabId: tab.id}, files: ['content.js']});
-    const result = results[0]?.result;
-    if (!result?.ok) {
-      await chrome.tabs.create({url: REPORT + '#import-error'});
-      return;
-    }
-    if (!onHistory((await chrome.tabs.get(tab.id)).url)) return;
-    await chrome.storage.session.set({wrapped: result.data});
-    await chrome.tabs.create({url: REPORT});
+    host = new URL(sender.url || '').hostname;
   } catch {
-    await chrome.tabs.create({url: REPORT + '#import-error'});
-  } finally {
-    imports.delete(tab.id);
+    host = '';
   }
+  if (host !== ALLOWED_HOST || !msg.payload || !Array.isArray(msg.payload.bets)) {
+    sendResponse({ ok: false });
+    return false;
+  }
+  chrome.storage.session
+    .set({ wrapped: msg.payload })
+    .then(() => chrome.tabs.create({ url: WRAPPED_URL }))
+    .then(() => sendResponse({ ok: true }))
+    .catch((err) => sendResponse({ ok: false, error: String(err) }));
+  return true; // keep the channel open for the async response
+});
+
+chrome.action.onClicked.addListener(() => {
+  chrome.tabs.create({ url: WRAPPED_URL });
 });

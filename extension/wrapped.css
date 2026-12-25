@@ -83,16 +83,3 @@ button.act.ghost{background:rgba(255,255,255,.14);color:#fff}
 .err{margin-top:14px;color:#ffd1e6;font-weight:700}
 input[type=file]{display:none}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.reveal{opacity:1;transform:none;transition:none}.fill,.div i{transition:none}.hint{animation:none}}
-.accent{color:var(--cyan)}
-.monthly{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
-.monthly .card .n{color:var(--paper)}
-.big{white-space:nowrap;font-size:clamp(36px,9vw,126px)}
-.dots a:focus-visible,.act:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
-@media(max-width:600px){.slide{padding:34px 20px}.slide>.sub{padding-right:0}.cards{grid-template-columns:repeat(auto-fit,minmax(125px,1fr))}}
-
-/* Editorial, high-contrast typography with room for longer labels on phones. */
-.feature{font-family:var(--head);font-weight:900;font-size:clamp(34px,7vw,95px);letter-spacing:-.045em;line-height:1.02;color:var(--cyan);overflow-wrap:anywhere;margin:8px auto}
-.card .n{white-space:normal;overflow-wrap:anywhere}
-.slide{padding-bottom:56px}.hint{width:auto}
-@media(max-width:600px){.hrow{grid-template-columns:minmax(85px,1.1fr) minmax(30px,1fr) auto;gap:8px}.hrow .val{min-width:0}.slide{scroll-snap-stop:normal}.big{white-space:normal;overflow-wrap:anywhere}}
-html{scroll-snap-type:y proximity}

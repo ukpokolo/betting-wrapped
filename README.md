@@ -1,42 +1,31 @@
-# Betting Activity Wrapped for SportyBet (unofficial)
+# Betting Wrapped for SportyBet (unofficial)
 
-A local, read-only financial-awareness report for historical betting activity. Version 0.3.0 restores retrospective storytelling and aggregate match appearances without linking teams, leagues or sports to financial outcomes. It is not affiliated with SportyBet.
+The original version 0.1.0, recovered from the developer's Chrome extension package. This restores the original interface, insights, data model, historical import and demo, rather than the redesigned 0.2.0 and 0.3.0 reports. Chrome's package-generated update URL and signing metadata are excluded from the developer source/ZIP.
 
-## Install for development
+## Install locally
 
-1. Open Chrome's Extensions page (`chrome://extensions`) and enable Developer mode.
-2. Select **Load unpacked** and choose the `extension/` directory.
-3. Pin the extension if desired. Clicking the toolbar icon on an already authenticated supported bet-history page initiates a data read. Clicking the toolbar elsewhere opens the local report/import screen.
-4. Choose **View fictional demo** to preview without signing into a betting service.
+1. Open `chrome://extensions` and enable Developer mode.
+2. Choose **Load unpacked** and select the `extension/` directory.
+3. Click the extension icon to open the report. Use its fictional demo or import a compatible JSON file.
+4. On the supported, already signed-in SportyBet bet-history page, the original **Make my Wrapped** button initiates the historical import.
 
-The report also accepts JSON exported by the revised extension and compatible legacy exports (legacy odds and identifiers are discarded when imported). Data is stored only in browser session storage unless the user explicitly exports a file.
-
-## Changes and policy rationale
-
-- Restored historical sport, league and team appearance counts, neutral financial outcome breakdown and extreme recorded amounts and sequences. Appearance counts are aggregated independently of stakes and results; no odds, picks, market rankings, future predictions or cash-out counterfactuals.
-- Preserved colourful, animated year-in-review slides, financial totals, monthly spending and returns, activity frequency, spending awareness, import/export and a fictional data preview.
-- Removed persistent access to the SportyBet domain; temporary `activeTab` access and `scripting` are used only after a toolbar click on an existing supported history page. The extension does not launch or link to a gambling site.
-- Only historical list GET requests are made. The former per-ticket detail requests are gone.
-- Order identifiers are used in memory to deduplicate during acquisition, then discarded. Retains timestamps, stakes, returns, currency, report metadata and separate aggregate appearance counts (top ten categories); individual match labels are not attached to records.
-- Partial imports and excluded records are disclosed. The history response was inspected live in December 2026; the extension itself still needs a live installed-Chrome integration test.
-
-## Test and package
+## Build and test
 
 ```sh
 npm test
 npm run package
 ```
 
-The upload package contains only extension files with manifest.json at the ZIP root. It excludes Chrome Store signing metadata, tests and docs.
+The ZIP is written to `dist/betting-wrapped-original-v0.1.0.zip`. Only extension sources and icons are packaged.
 
-## Store review
+## Version history and limitations
 
-See [STORE-LISTING.md](STORE-LISTING.md) for suggested accurate copy and [PRIVACY.md](PRIVACY.md) for the revised public privacy-policy draft. Update the privacy policy and actual listing screenshots to match the revised package before submitting it to Google. Approval is not guaranteed; ask for clarification if the historical integration is itself deemed impermissible. Do not bypass enforcement.
+The original Store rejection applies to this restored version. The rollback is not a claim of policy compliance or approval. The original manifest injects a content script on SportyBet URLs; the script conditionally presents its history action. It reads historical list and selected ticket detail endpoints, stores report data in browser session storage, and offers JSON import/export. The report includes historical team/league/market and odds statistics and cash-out comparisons. It does not place bets or initiate account transactions.
 
-Publish the updated version-specific privacy policy before submitting this revision.
+The original application is restored without functional changes. In particular, the original timestamp parser expects numeric timestamps, whereas a live response inspected in December 2026 used ISO timestamps. Installed-Chrome live import has not been tested as part of this rollback.
 
-## Offline HTML preview
+The revised versions remain in Git history:
+- v0.2.0: `7f422fed131bf55a8da8872a8020ff6f8468f86c`
+- v0.3.0: `cb07e3d29aede13e780cfc9231673c126200cd4a`
 
-Run `npm run preview` to generate `dist/betting-wrapped-preview.html`. The file embeds the report renderer, CSS and fictional preview data. Open it in a browser without an extension or network connection; use **Import JSON** to review a compatible file locally. The HTML itself does not connect to SportyBet and contains no personal records. If opened in a file viewer with JavaScript disabled, the pre-rendered fictional summary is still readable.
-
-The current privacy draft is in PRIVACY.md. Confirm a published version-specific policy URL before submission.
+See PRIVACY.md for current data handling and STORE-LISTING.md for the factual review notes. No private account records or credentials are included.
