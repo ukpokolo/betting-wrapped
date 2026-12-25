@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Betting Activity Wrapped for SportyBet (unofficial)",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Reflect on your historical stakes, returns and activity. Read-only, user-initiated, and processed on your device. Unofficial.",
   "permissions": ["activeTab", "scripting", "storage"],
   "background": {"service_worker": "background.js"},

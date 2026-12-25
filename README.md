@@ -1,6 +1,6 @@
 # Betting Activity Wrapped for SportyBet (unofficial)
 
-A local, read-only financial-awareness report for historical betting activity. Version 0.2.0 is a substantive revision of the original 0.1.0 submission, recovered from the developer's CRX. It is not affiliated with SportyBet.
+A local, read-only financial-awareness report for historical betting activity. Version 0.3.0 restores retrospective storytelling and aggregate match appearances without linking teams, leagues or sports to financial outcomes. It is not affiliated with SportyBet.
 
 ## Install for development
 
@@ -13,12 +13,12 @@ The report also accepts JSON exported by the revised extension and compatible le
 
 ## Changes and policy rationale
 
-- Removed team, sport, market, odds and win-rate rankings, betting strategy summaries, cash-out counterfactuals, win/near-miss highlights and underlying selection/odds collection.
+- Restored historical sport, league and team appearance counts, neutral financial outcome breakdown and extreme recorded amounts and sequences. Appearance counts are aggregated independently of stakes and results; no odds, picks, market rankings, future predictions or cash-out counterfactuals.
 - Preserved colourful, animated year-in-review slides, financial totals, monthly spending and returns, activity frequency, spending awareness, import/export and a fictional data preview.
 - Removed persistent access to the SportyBet domain; temporary `activeTab` access and `scripting` are used only after a toolbar click on an existing supported history page. The extension does not launch or link to a gambling site.
 - Only historical list GET requests are made. The former per-ticket detail requests are gone.
-- Order identifiers are used in memory to deduplicate during acquisition, then discarded. Only timestamps, stakes, returns, currency and report metadata are retained.
-- Partial imports and excluded records are disclosed. The source history endpoint and settled-status mapping are inherited from 0.1.0 and have not been verified live.
+- Order identifiers are used in memory to deduplicate during acquisition, then discarded. Retains timestamps, stakes, returns, currency, report metadata and separate aggregate appearance counts (top ten categories); individual match labels are not attached to records.
+- Partial imports and excluded records are disclosed. The history response was inspected live in December 2026; the extension itself still needs a live installed-Chrome integration test.
 
 ## Test and package
 
@@ -33,10 +33,10 @@ The upload package contains only extension files with manifest.json at the ZIP r
 
 See [STORE-LISTING.md](STORE-LISTING.md) for suggested accurate copy and [PRIVACY.md](PRIVACY.md) for the revised public privacy-policy draft. Update the privacy policy and actual listing screenshots to match the revised package before submitting it to Google. Approval is not guaranteed; ask for clarification if the historical integration is itself deemed impermissible. Do not bypass enforcement.
 
-The original privacy website should not be updated until ready to submit this revision; it currently describes version 0.1.0.
+Publish the updated version-specific privacy policy before submitting this revision.
 
 ## Offline HTML preview
 
 Run `npm run preview` to generate `dist/betting-wrapped-preview.html`. The file embeds the report renderer, CSS and fictional preview data. Open it in a browser without an extension or network connection; use **Import JSON** to review a compatible file locally. The HTML itself does not connect to SportyBet and contains no personal records. If opened in a file viewer with JavaScript disabled, the pre-rendered fictional summary is still readable.
 
-The version-specific privacy policy has also been committed to [the privacy repository](https://github.com/ukpokolo/betting-wrapped-privacy/blob/main/v0.2.0.html). Use the GitHub Pages URL in STORE-LISTING.md after checking that publication is complete.
+The current privacy draft is in PRIVACY.md. Confirm a published version-specific policy URL before submission.

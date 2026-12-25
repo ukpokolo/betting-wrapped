@@ -1,7 +1,7 @@
 from pathlib import Path
 import zipfile
 root = Path(__file__).resolve().parents[1]
-out = root / 'dist' / 'betting-activity-wrapped-v0.2.0.zip'
+out = root / 'dist' / 'betting-activity-wrapped-v0.3.0.zip'
 out.parent.mkdir(exist_ok=True)
 with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as z:
     for p in sorted((root / 'extension').rglob('*')):

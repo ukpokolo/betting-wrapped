@@ -27,7 +27,7 @@ function node(id) {
 }
 const context = {document:{getElementById:node},addEventListener(){},scrollTo(){},IntersectionObserver:class {observe(){} disconnect(){}}};
 vm.runInNewContext(script,context);
-const staticMarkup = node('app').innerHTML.replace(/<section class="slide">/g,(_,offset)=>'<section class="slide in">').replace(/<section class="slide in">/g,(()=>{let i=0;return()=>'<section class="slide in '+(i===6?'tr':'t'+i++)+'">';})());
+const staticMarkup = node('app').innerHTML.replace(/<section class="slide">/g,(_,offset)=>'<section class="slide in">').replace(/<section class="slide in">/g,(()=>{let i=0;const n=(node('app').innerHTML.match(/<section class="slide">/g)||[]).length;return()=>'<section class="slide in '+(i===n-1?'tr':'t'+(i++%11))+'">';})());
 if (!staticMarkup.includes('Fictional demo') || !staticMarkup.includes('Your total stakes')) throw Error('Preview generation failed');
 const style=read('wrapped.css')+`
 .preview-toolbar{position:sticky;top:0;z-index:20;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#100a1d;color:white;padding:10px 16px;border-bottom:1px solid #ffffff2b;font:600 13px system-ui}

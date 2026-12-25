@@ -18,3 +18,7 @@ test('invalid amounts and future dates are excluded',()=>{
  const d=normalizeData({currency:'NGN',records:[{t,stake:-1,returned:1},{t:Date.now()+86400000,stake:2,returned:2},{t,stake:20,returned:0}]});
  assert.equal(d.omitted,2);assert.equal(d.records.length,1);assert.equal(computeStats(d).net,-20);
 });
+test('historical counts are independent of outcome and extrema distinguish returns from net',()=>{
+ const d=normalizeData({currency:'NGN',records:[{t,stake:100,returned:200},{t:t+1,stake:100,returned:0},{t:t+2,stake:50,returned:50},{t:t+3,stake:80,returned:0}],appearances:{labelled:4,entries:8,sports:[['Football',8]],leagues:[['Example',3]],teams:[['Team A',5],['Team B',2]],odds:9}});
+ const s=computeStats(d);assert.deepEqual([s.positive,s.negative,s.even],[1,2,1]);assert.equal(s.longestNegative,1);assert.equal(s.largestLoss.stake,100);assert.equal(s.largestReturn.returned,200);assert.deepEqual(s.appearances.teams,[['Team A',5],['Team B',2]]);assert.equal('odds' in s.appearances,false);
+});

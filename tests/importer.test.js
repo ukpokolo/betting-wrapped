@@ -26,3 +26,10 @@ test('off-history route cannot initiate an import',async()=>{
  const {ctx,requests}=context('/ng/sports',[]);
  const result=await vm.runInNewContext(code,ctx);assert.equal(result.ok,false);assert.equal(requests.length,0);
 });
+test('ISO dates import and only aggregate match labels are retained',async()=>{
+ const {ctx}=context('/ng/my_account/bet_history',[{orderId:'private',createTime:new Date(t).toISOString(),totalStake:100,totalWinnings:200,winningStatus:20,currency:'NGN',selections:[{sportId:'sr:sport:1',tournamentName:'Example League',home:'North City',away:'East United',odds:99,outcomeDesc:'secret pick'}]}]);
+ const result=await vm.runInNewContext(code,ctx);
+ assert.equal(result.ok,true);assert.equal(result.data.records.length,1);assert.equal(result.data.appearances.entries,1);
+ assert.equal(result.data.appearances.teams.length,2);assert.equal(result.data.appearances.leagues[0][1],1);
+ const json=JSON.stringify(result.data);assert.equal(json.includes('secret pick'),false);assert.equal(json.includes('private'),false);assert.equal(json.includes('odds'),false);
+});
